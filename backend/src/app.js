@@ -1,0 +1,17 @@
+const express=require("express");
+const cors=require("cors");
+const helmet=require("helmet");
+const rateLimit=require("express-rate-limit");
+const contactRoutes=require("./routes/contact.routes");
+const healthRoutes=require("./routes/health.routes");
+const errorHandler=require("./middleware/error");
+const app=express();
+app.use(helmet());
+app.use(cors({origin:process.env.CLIENT_ORIGIN?process.env.CLIENT_ORIGIN.split(","):true}));
+app.use(express.json({limit:"20kb"}));
+app.use("/api/",rateLimit({windowMs:15*60*1000,limit:100}));
+app.use("/api/health",healthRoutes);
+app.use("/api/contact",contactRoutes);
+app.use((_req,res)=>res.status(404).json({message:"Route not found"}));
+app.use(errorHandler);
+module.exports=app;
